@@ -74,6 +74,12 @@ PREFIX="$HOME/.fusion180"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Missing host libraries are installed without a per-group prompt
+# (the sudo password prompt still gates the install). Run with
+# FUSION180_AUTO_LIBS=0 to get the prompts back.
+FUSION180_AUTO_LIBS="${FUSION180_AUTO_LIBS:-1}"
+export FUSION180_AUTO_LIBS
+
 source "$SCRIPT_DIR/deps.sh"
 
 INSTALLER=$(find "$HOME/Downloads" \
@@ -318,6 +324,27 @@ fi
 ok "Required folders prepared"
 
 
+
+# Build the finish banner's missing-library lines from $DEPS_BLOCKERS
+# (filled by deps.sh): the four runtime-loaded libraries get an impact
+# note, everything else is listed as-is.
+banner_blocker_lines() {
+    local norm tok others=""
+    norm=$(printf '%s' "$DEPS_BLOCKERS" | sed 's/ (32-bit)/(32-bit)/g; s/ (64-bit)/(64-bit)/g')
+    case " $norm " in *" libfreetype.so.6 "*|*" libfreetype.so.6("*) echo "  - libfreetype.so.6  (text may not render)" ;; esac
+    case " $norm " in *" libfontconfig.so.1 "*|*" libfontconfig.so.1("*) echo "  - libfontconfig.so.1  (text may not render)" ;; esac
+    case " $norm " in *" libgnutls.so.30 "*|*" libgnutls.so.30("*) echo "  - libgnutls.so.30  (sign-in over HTTPS may fail)" ;; esac
+    case " $norm " in *" libvulkan.so.1 "*|*" libvulkan.so.1("*) echo "  - libvulkan.so.1  (Vulkan graphics may fail)" ;; esac
+    for tok in $norm; do
+        case "$tok" in
+            libfreetype.so.6*|libfontconfig.so.1*|libgnutls.so.30*|libvulkan.so.1*) ;;
+            *) others="${others:+$others }$tok" ;;
+        esac
+    done
+    [ -n "$others" ] && echo "  - also missing: $others (needed by Proton)"
+    return 0
+}
+
 # ===========================
 # Finish
 # ===========================
@@ -333,8 +360,7 @@ if [ -n "${DEPS_BLOCKERS:-}" ]; then
 Fusion 360 installation complete!
 
 Note: some system libraries are still missing:
-  - libgnutls.so.30   (sign-in over HTTPS may fail)
-  - libfreetype.so.6  (text may not render)
+$(banner_blocker_lines)
 
 Please run ./deps.sh and install them.
 

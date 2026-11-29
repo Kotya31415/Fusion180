@@ -7,6 +7,9 @@
 #
 # Environment variables :
 #   FUSION180_ASSUME_YES=1     Answer “yes” to all
+#   FUSION180_AUTO_LIBS=1      Install missing host libraries without a
+#                              per-group prompt (set by installer.sh;
+#                              the sudo password prompt still applies)
 #   FUSION180_PROTON_DIR=...   Location of GE-Proton (default: ~/.fusion180/protons)
 #   FUSION180_PROTON_TAG=...   Specify a specific GE-Proton version to download (e.g., GE-Proton11-11)
 #   FUSION180_UPDATE_PROTON=1  Download the latest version even if it’s already installed
@@ -40,6 +43,37 @@ confirm() {
         y|Y|yes|YES) return 0 ;;
         *) return 1 ;;
     esac
+}
+
+libs_confirm() {
+    if [ "${FUSION180_NO_INSTALL:-0}" = 1 ]; then
+        return 1
+    fi
+    if [ "${FUSION180_AUTO_LIBS:-0}" = 1 ]; then
+        return 0
+    fi
+    confirm "$1"
+}
+
+# Install packages with the distro package manager: one batch first,
+# then one by one if the batch fails.
+install_pkgs() {
+    [ $# -gt 0 ] || return 0
+    local cmd=() p rc=0
+    case "$PKG" in
+        apt)    cmd=(apt-get install -y) ;;
+        dnf)    cmd=(dnf install -y) ;;
+        pacman) cmd=(pacman -S --needed --noconfirm) ;;
+        *)      return 1 ;;
+    esac
+    if run_priv "${cmd[@]}" "$@"; then
+        return 0
+    fi
+    warn "Batch install failed; trying one package at a time"
+    for p in "$@"; do
+        run_priv "${cmd[@]}" "$p" || { warn "Could not install $p"; rc=1; }
+    done
+    return $rc
 }
 
 run_priv() {
@@ -175,13 +209,13 @@ offer_dlopen_fix() {
     esac
 
     if [ ${#pkgcmd[@]} -gt 0 ]; then
-        confirm "Install the $label libraries with $PKG? (needs sudo)" || return 0
+        libs_confirm "Install the $label libraries with $PKG? (needs sudo)" || return 0
         if [ "$PKG" = apt ]; then
             apt_enable_i386 || true
         fi
         run_priv "${pkgcmd[@]}" || warn "Package installation did not work"
     elif [ "$PKG" = apt ] && [ "$kind" = signin ]; then
-        confirm "Install the $label libraries with apt? (needs sudo)" || return 0
+        libs_confirm "Install the $label libraries with apt? (needs sudo)" || return 0
         apt_enable_i386 || true
         # Ubuntu 24.04 / Debian 12
         if ! run_priv apt-get install -y libgnutls30t64 libgnutls30t64:i386 libvulkan1 libvulkan1:i386; then
@@ -200,6 +234,139 @@ offer_dlopen_fix() {
     return 0
 }
 
+soname_pkg() {
+    local soname="$1" bits="$2" p=""
+    case "$PKG" in
+        apt)
+            case "$soname" in
+                libasound.so.2)       p=libasound2t64; apt-cache show libasound2t64 >/dev/null 2>&1 || p=libasound2 ;;
+                libpcsclite.so.1)     p=libpcsclite1 ;;
+                libpulse.so.0)        p=libpulse0 ;;
+                libudev.so.1)         p=libudev1 ;;
+                libusb-1.0.so.0)      p=libusb-1.0-0 ;;
+                libwayland-egl.so.1)  p=libwayland-egl1 ;;
+                libxkbcommon.so.0)    p=libxkbcommon0 ;;
+                libpipewire-0.3.so.0) p=libpipewire-0.3-0 ;;
+                libXext.so.6)         p=libxext6 ;;
+                libX11.so.6)          p=libx11-6 ;;
+                libXcursor.so.1)      p=libxcursor1 ;;
+                libXrandr.so.2)       p=libxrandr2 ;;
+                libXi.so.6)           p=libxi6 ;;
+                libXxf86vm.so.1)      p=libxxf86vm1 ;;
+                libXinerama.so.1)     p=libxinerama1 ;;
+                libXcomposite.so.1)   p=libxcomposite1 ;;
+                libXfixes.so.3)       p=libxfixes3 ;;
+                libXrender.so.1)      p=libxrender1 ;;
+                libXss.so.1)          p=libxss1 ;;
+                libdbus-1.so.3)       p=libdbus-1-3 ;;
+                libnss3.so)           p=libnss3 ;;
+            esac
+            [ -n "$p" ] && [ "$bits" = 32 ] && p="$p:i386"
+            ;;
+        dnf)
+            case "$soname" in
+                libasound.so.2)       p=alsa-lib ;;
+                libpcsclite.so.1)     p=pcsc-lite-libs ;;
+                libpulse.so.0)        p=pulseaudio-libs ;;
+                libudev.so.1)         p=systemd-libs ;;
+                libusb-1.0.so.0)      p=libusb1 ;;
+                libwayland-egl.so.1)  p=wayland ;;
+                libxkbcommon.so.0)    p=libxkbcommon ;;
+                libpipewire-0.3.so.0) p=pipewire-libs ;;
+                libXext.so.6)         p=libXext ;;
+                libX11.so.6)          p=libX11 ;;
+                libXcursor.so.1)      p=libXcursor ;;
+                libXrandr.so.2)       p=libXrandr ;;
+                libXi.so.6)           p=libXi ;;
+                libXxf86vm.so.1)      p=libXxf86vm ;;
+                libXinerama.so.1)     p=libXinerama ;;
+                libXcomposite.so.1)   p=libXcomposite ;;
+                libXfixes.so.3)       p=libXfixes ;;
+                libXrender.so.1)      p=libXrender ;;
+                libXss.so.1)          p=libXScrnSaver ;;
+                libdbus-1.so.3)       p=dbus-libs ;;
+                libnss3.so)           p=nss ;;
+            esac
+            [ -n "$p" ] && [ "$bits" = 32 ] && p="$p.i686"
+            ;;
+        pacman)
+            case "$soname" in
+                libasound.so.2)       p=alsa-lib ;;
+                libpcsclite.so.1)     p=pcsclite ;;
+                libpulse.so.0)        p=libpulse ;;
+                libudev.so.1)         p=systemd ;;
+                libusb-1.0.so.0)      p=libusb ;;
+                libwayland-egl.so.1)  p=wayland ;;
+                libxkbcommon.so.0)    p=libxkbcommon ;;
+                libpipewire-0.3.so.0) p=pipewire ;;
+                libXext.so.6)         p=libxext ;;
+                libX11.so.6)          p=libx11 ;;
+                libXcursor.so.1)      p=libxcursor ;;
+                libXrandr.so.2)       p=libxrandr ;;
+                libXi.so.6)           p=libxi ;;
+                libXxf86vm.so.1)      p=libxxf86vm ;;
+                libXinerama.so.1)     p=libxinerama ;;
+                libXcomposite.so.1)   p=libxcomposite ;;
+                libXfixes.so.3)       p=libxfixes ;;
+                libXrender.so.1)      p=libxrender ;;
+                libXss.so.1)          p=libxss ;;
+                libdbus-1.so.3)       p=dbus ;;
+                libnss3.so)           p=nss ;;
+            esac
+            [ -n "$p" ] && [ "$bits" = 32 ] && p="lib32-$p"
+            ;;
+    esac
+    [ -n "$p" ] && echo "$p"
+    return 0
+}
+
+proton_ldd_out() {
+    local g="$1" f sfx
+    for f in "$g/bin/wineserver" "$g"/lib/wine/x86_64-unix/* "$g"/lib/wine/i386-unix/*; do
+        [ -f "$f" ] || continue
+        case "$f" in
+            *i386-unix*) sfx=" (32-bit)" ;;
+            *)           sfx="" ;;
+        esac
+        LD_LIBRARY_PATH="$g/lib:$g/lib64:$g/lib/wine/x86_64-unix:$g/lib/wine/i386-unix" ldd "$f" 2>/dev/null \
+            | awk -v f="$(basename "$f")" -v sfx="$sfx" '/not found/{print $1 sfx "|" f}'
+    done | sort -u
+}
+
+# Map the still-missing ldd libraries ($required) to packages and
+# install them, then rescan. Updates $out/$required/$optional.
+offer_proton_libs_fix() {
+    local ge_dir="$1" line soname bits pkg
+    local pkgs=()
+    [ "${FUSION180_NO_INSTALL:-0}" = 1 ] && return 0
+    [ -n "$PKG" ] || return 0
+    while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        soname="${line%%|*}"
+        case "$soname" in
+            *" (32-bit)") bits=32; soname="${soname% (32-bit)}" ;;
+            *)            bits=64 ;;
+        esac
+        pkg=$(soname_pkg "$soname" "$bits")
+        [ -n "$pkg" ] && pkgs+=("$pkg")
+    done <<EOF2
+$required
+EOF2
+    [ ${#pkgs[@]} -gt 0 ] || return 0
+    mapfile -t pkgs < <(printf '%s\n' "${pkgs[@]}" | sort -u)
+    info "Packages for the missing libraries: ${pkgs[*]}"
+    libs_confirm "Install these libraries with $PKG? (needs sudo)" || return 0
+    if [ "$PKG" = apt ]; then
+        apt_enable_i386 || true
+    fi
+    install_pkgs "${pkgs[@]}" || warn "Some packages could not be installed"
+    out=$(proton_ldd_out "$ge_dir")
+    required=$(echo "$out" | grep -Ev '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry)' || true)
+    optional=$(echo "$out" | grep -E  '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry)' || true)
+    [ -z "$required" ] && ok "Proton libraries installed"
+    return 0
+}
+
 check_proton_libs() {
     local cur g f out required optional dl_req dl_warn
     cur=$(ge_find_installed)
@@ -211,25 +378,31 @@ check_proton_libs() {
     if [ -d "$g/lib/wine/i386-unix" ] && [ ! -e "${FUSION180_LD32:-/lib/ld-linux.so.2}" ]; then
         warn "32-bit loader not found (/lib/ld-linux.so.2): Proton's 32-bit Wine components cannot start"
         detect_distro
+        local loader_pkgs=()
         case "$PKG" in
-            apt)    echo "      Fix:  sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install -y libc6:i386 libstdc++6:i386" ;;
-            dnf)    echo "      Fix:  sudo dnf install -y glibc.i686 libstdc++.i686" ;;
-            pacman) echo "      Fix:  sudo pacman -S lib32-glibc lib32-gcc-libs" ;;
-            *)      echo "      Install your distribution's 32-bit glibc (i386/i686) package." ;;
+            apt)    loader_pkgs=(libc6:i386 libstdc++6:i386) ;;
+            dnf)    loader_pkgs=(glibc.i686 libstdc++.i686) ;;
+            pacman) loader_pkgs=(lib32-glibc lib32-gcc-libs) ;;
         esac
+        if [ ${#loader_pkgs[@]} -gt 0 ] && libs_confirm "Install the 32-bit C/C++ runtime (${loader_pkgs[*]}) with $PKG? (needs sudo)"; then
+            if [ "$PKG" = apt ]; then
+                apt_enable_i386 || true
+            fi
+            install_pkgs "${loader_pkgs[@]}" || warn "32-bit runtime installation did not work"
+        fi
+        if [ ! -e "${FUSION180_LD32:-/lib/ld-linux.so.2}" ]; then
+            case "$PKG" in
+                apt)    echo "      Fix:  sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install -y libc6:i386 libstdc++6:i386" ;;
+                dnf)    echo "      Fix:  sudo dnf install -y glibc.i686 libstdc++.i686" ;;
+                pacman) echo "      Fix:  sudo pacman -S lib32-glibc lib32-gcc-libs" ;;
+                *)      echo "      Install your distribution's 32-bit glibc (i386/i686) package." ;;
+            esac
+        fi
     fi
 
     command -v ldd >/dev/null 2>&1 || { warn "ldd not found; skipping the library check"; return 0; }
 
-    out=$(for f in "$g/bin/wineserver" "$g"/lib/wine/x86_64-unix/* "$g"/lib/wine/i386-unix/*; do
-            [ -f "$f" ] || continue
-            case "$f" in
-                *i386-unix*) sfx=" (32-bit)" ;;
-                *)           sfx="" ;;
-            esac
-            LD_LIBRARY_PATH="$g/lib:$g/lib64:$g/lib/wine/x86_64-unix:$g/lib/wine/i386-unix" ldd "$f" 2>/dev/null \
-                | awk -v f="$(basename "$f")" -v sfx="$sfx" '/not found/{print $1 sfx "|" f}'
-          done | sort -u)
+    out=$(proton_ldd_out "$g")
 
     scan_dlopen_libs
     dl_req="$DL_REQ"; dl_warn="$DL_WARN"
@@ -248,11 +421,14 @@ check_proton_libs() {
     if [ -n "$required" ]; then
         warn "Libraries Proton needs are missing:"
         echo "$required" | awk -F'|' '!seen[$1]++ {print "      " $1 "  (for example needed by " $2 ")"}'
-        case "$PKG" in
-            dnf)    echo "      Find the package:  dnf provides '*/<library name>'" ;;
-            apt)    echo "      Find the package:  apt-file search <library name>" ;;
-            pacman) echo "      Find the package:  pacman -F <library name>" ;;
-        esac
+        offer_proton_libs_fix "$g"
+        if [ -n "$required" ]; then
+            case "$PKG" in
+                dnf)    echo "      Find the package:  dnf provides '*/<library name>'" ;;
+                apt)    echo "      Find the package:  apt-file search <library name>" ;;
+                pacman) echo "      Find the package:  pacman -F <library name>" ;;
+            esac
+        fi
     fi
     if [ -n "$dl_req" ]; then
         warn "Runtime-loaded (dlopen) libraries are missing:$dl_req"
@@ -492,7 +668,7 @@ check_graphics() {
         return 0
     fi
 
-    # Hibrid GPU
+    # Hybrid GPU
     if [ "$GPU_NVIDIA" = 1 ] && [ $((GPU_INTEL + GPU_AMD)) -ge 1 ]; then
         info "Hybrid graphics detected (iGPU + NVIDIA dGPU). Which GPU Fusion uses depends on the Vulkan device it picks."
         info "To force the NVIDIA GPU, launch with:  __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia ~/launch-fusion.sh"
