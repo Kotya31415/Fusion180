@@ -11,6 +11,10 @@ main() {
     fail() { echo -e "${RED}[✗]${RESET} $1"; exit 1; }
 
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+    mkdir -p "$HOME/.config/fusion180" 2>/dev/null || true
+    echo "$SCRIPT_DIR" > "$HOME/.config/fusion180/repo_dir" 2>/dev/null || true
+
     APPDIR="$HOME/.local/share/applications"
     STAMP="$(date +%Y%m%d-%H%M%S)"
 

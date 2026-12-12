@@ -1,5 +1,38 @@
 #!/bin/bash
 # Fusion180 launcher
+
+# --- Fusion180 update check -------------------------------------------------
+fusion180_update_check() {
+    [ -n "${FUSION180_NO_UPDATE_CHECK:-}" ] && return 0
+    local repo="" stamp now last branch behind msg
+    [ -f "$HOME/.config/fusion180/repo_dir" ] && repo=$(cat "$HOME/.config/fusion180/repo_dir" 2>/dev/null)
+    [ -n "$repo" ] && [ -d "$repo/.git" ] || return 0
+    command -v git >/dev/null 2>&1 || return 0
+    stamp="$HOME/.cache/fusion180/update-check.stamp"
+    mkdir -p "$(dirname "$stamp")" 2>/dev/null || return 0
+    now=$(date +%s)
+    last=0
+    [ -f "$stamp" ] && last=$(cat "$stamp" 2>/dev/null || echo 0)
+    case "$last" in ''|*[!0-9]*) last=0 ;; esac
+    [ $((now - last)) -lt 86400 ] && return 0
+    echo "$now" > "$stamp" 2>/dev/null
+    timeout 10 git -C "$repo" fetch --quiet origin 2>/dev/null || return 0
+    branch=$(git -C "$repo" rev-parse --abbrev-ref origin/HEAD 2>/dev/null)
+    [ -n "$branch" ] || branch="origin/main"
+    behind=$(git -C "$repo" rev-list --count "HEAD..$branch" 2>/dev/null || echo 0)
+    case "$behind" in ''|*[!0-9]*) behind=0 ;; esac
+    if [ "$behind" -gt 0 ]; then
+        msg="Fusion180 update available ($behind new commit(s)). Run ./update.sh in $repo"
+        echo "[Fusion180] $msg"
+        if command -v notify-send >/dev/null 2>&1; then
+            notify-send "Fusion180" "$msg" 2>/dev/null
+        fi
+    fi
+    return 0
+}
+fusion180_update_check || true
+# --- end update check -------------------------------------------------------
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PREFIX="$HOME/.fusion180"
 

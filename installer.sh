@@ -74,6 +74,9 @@ PREFIX="$HOME/.fusion180"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+mkdir -p "$HOME/.config/fusion180" 2>/dev/null || true
+echo "$SCRIPT_DIR" > "$HOME/.config/fusion180/repo_dir" 2>/dev/null || true
+
 # Missing host libraries are installed without a per-group prompt
 # (the sudo password prompt still gates the install). Run with
 # FUSION180_AUTO_LIBS=0 to get the prompts back.
