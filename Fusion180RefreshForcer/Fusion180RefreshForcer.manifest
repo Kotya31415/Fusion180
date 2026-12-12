@@ -1,0 +1,1 @@
+{"author":"Fusion180","autodeskProduct":"Fusion360","description":{"":"Forces viewport refreshes after the mouse stops to work around the DXVK/Wine stale-last-frame cursor bug under Fusion180 on Linux."},"runOnStartup":true,"supportedOS":"windows|mac","type":"addin","version":"0.3.0"}

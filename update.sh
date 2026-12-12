@@ -63,6 +63,19 @@ main() {
         warn "adskidmgr-handler.sh is not in this version of the repository (skipped)"
     fi
 
+    PREFIX="$HOME/.fusion180"
+    ADDIN_DST="$PREFIX/pfx/drive_c/users/steamuser/AppData/Roaming/Autodesk/Autodesk Fusion 360/API/AddIns/Fusion180RefreshForcer"
+    if [ -d "$SCRIPT_DIR/Fusion180RefreshForcer" ] && [ -d "$PREFIX/pfx/drive_c" ]; then
+        deploy "$SCRIPT_DIR/Fusion180RefreshForcer/Fusion180RefreshForcer.py" \
+               "$ADDIN_DST/Fusion180RefreshForcer.py" \
+            || warn "Mouse fix add-in .py not updated (skipped)"
+        deploy "$SCRIPT_DIR/Fusion180RefreshForcer/Fusion180RefreshForcer.manifest" \
+               "$ADDIN_DST/Fusion180RefreshForcer.manifest" \
+            || warn "Mouse fix add-in manifest not updated (skipped)"
+    else
+        warn "Mouse fix add-in not installed (repository folder or prefix missing; skipped)"
+    fi
+
     if command -v python3 >/dev/null && { python3 -c "import Xlib" >/dev/null 2>&1 || PYTHONPATH="$HOME/.local/share/fusion180/pylib" python3 -c "import Xlib" >/dev/null 2>&1; }; then
         ok "python-xlib detected"
     else

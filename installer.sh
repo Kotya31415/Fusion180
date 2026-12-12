@@ -323,11 +323,6 @@ fi
 
 ok "Required folders prepared"
 
-
-
-# Build the finish banner's missing-library lines from $DEPS_BLOCKERS
-# (filled by deps.sh): the four runtime-loaded libraries get an impact
-# note, everything else is listed as-is.
 banner_blocker_lines() {
     local norm tok others=""
     norm=$(printf '%s' "$DEPS_BLOCKERS" | sed 's/ (32-bit)/(32-bit)/g; s/ (64-bit)/(64-bit)/g')
@@ -344,6 +339,27 @@ banner_blocker_lines() {
     [ -n "$others" ] && echo "  - also missing: $others (needed by Proton)"
     return 0
 }
+
+
+# ===========================
+# Mouse fix add-in
+# ===========================
+
+info "Installing the mouse fix add-in (DXVK stale-frame workaround)"
+
+ADDIN_SRC="$SCRIPT_DIR/Fusion180RefreshForcer"
+ADDIN_DST="$PREFIX/pfx/drive_c/users/steamuser/AppData/Roaming/Autodesk/Autodesk Fusion 360/API/AddIns"
+
+if [ -d "$ADDIN_SRC" ] && [ -d "$PREFIX/pfx/drive_c" ]; then
+    if mkdir -p "$ADDIN_DST" && cp -r "$ADDIN_SRC" "$ADDIN_DST/"; then
+        ok "Mouse fix add-in installed (starts automatically with Fusion)"
+    else
+        warn "Could not install the mouse fix add-in (continuing; see the README mouse section)"
+    fi
+else
+    warn "Mouse fix add-in not found next to the installer (skipping)"
+fi
+
 
 # ===========================
 # Finish
