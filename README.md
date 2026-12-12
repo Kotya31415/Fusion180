@@ -122,5 +122,6 @@ This removes the directory at `~/.fusion180`.
 
 ## Disclaimer
 
-> This project is an unofficial community guide and is not affiliated with or endorsed by Autodesk.
+> This project makes partial use of generative AI.\
+> This project is an unofficial community guide and is not affiliated with or endorsed by Autodesk.\
 > Fusion is proprietary software and must be downloaded from Autodesk's official website.
