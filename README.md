@@ -24,7 +24,7 @@ Fusion180 is an unofficial, community-driven guide and script set for running **
 | Distro            | Arch(CachyOS, EndeavourOS), Fedora, Debian, Ubuntu |
 | Desktop           | KDE Plasma 6 |
 | Display server    | Wayland |
-| Compatibility tool | GE-Proton 11-1 ~ 11-14 |
+| Compatibility tool | GE-Proton 11-1 ~ 11-17 |
 
 ### Hardware Tested On
 
