@@ -9,10 +9,9 @@
 						 Turn Fusion 180° toward Linux.
 
 
-Fusion180 is an unofficial, community-driven guide and script set for running **Autodesk Fusion** natively on Linux, using **GE-Proton** directly — **no Steam required**.
+Fusion180 is an unofficial, community-driven guide and script set for running **Autodesk Fusion** natively on Linux, using **GE-Proton** directly.
 
-![Screenshot](./Screenshot_20261002_234605.png)
-![Screenshot](./Screenshot_20261002_234151.png)
+![Screenshot](./Screenshot_20261212_170541.png)
 
 ---
 
@@ -68,11 +67,9 @@ cd Fusion180
 ```
 **5. Set Graphics Driver**
 
-![Screenshot](./Screenshot_20260920_231710.png)
-When using OpenGL, DXVK is essentially irrelevant for the corresponding rendering portion of Fusion. \
-However, GPU acceleration still function via OpenGL. If you want to use DXVK, you must set Fusion to DirectX 11.\
-In my environment, OpenGL works more reliably. (In GE-Proton 11-11)\
-**DirectX 11 offers better performance, but it may cause problems. If you encounter any issues, please try OpenGL as well.**
+Configure the graphics driver as shown in the photo below.
+![Screenshot](./Screenshot_20261212_164311.png)
+![Sreenshot](Screenshot_20261212_164334.png)
 
 ---
 
