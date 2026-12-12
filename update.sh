@@ -119,6 +119,9 @@ main() {
 
     echo
     ok "Update finished. Restart Fusion 360 with:  ~/launch-fusion.sh"
+    echo "Recommended Fusion settings for mouse lag/offset (see README):"
+    echo "  Preferences > General: Qt Rendering Hardware Interface = OpenGL"
+    echo "                         Chromium Graphics = D3D11"
 }
 
 main "$@"; exit $?
