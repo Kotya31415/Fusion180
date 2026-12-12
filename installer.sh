@@ -378,7 +378,10 @@ Fusion 360 installation complete!
 Note: some system libraries are still missing:
 $(banner_blocker_lines)
 
-Please run ./deps.sh and install them.
+The installer already tried to install them automatically.
+Run ./deps.sh to retry (it shows the exact install commands),
+or install the packages manually. If it still fails, please
+open an issue with the full output of ./deps.sh.
 
 Then start Fusion :
 
