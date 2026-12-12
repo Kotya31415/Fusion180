@@ -69,7 +69,7 @@ cd Fusion180
 
 Configure the graphics driver as shown in the photo below.
 ![Screenshot](./Screenshot_20261212_164311.png)
-![Sreenshot](Screenshot_20261212_164334.png)
+![Sreenshot](./Screenshot_20261212_164334.png)
 
 ---
 
