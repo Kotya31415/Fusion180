@@ -361,8 +361,8 @@ EOF2
     fi
     install_pkgs "${pkgs[@]}" || warn "Some packages could not be installed"
     out=$(proton_ldd_out "$ge_dir")
-    required=$(echo "$out" | grep -Ev '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry)' || true)
-    optional=$(echo "$out" | grep -E  '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry)' || true)
+    required=$(echo "$out" | grep -Ev '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry|libpcsclite)' || true)
+    optional=$(echo "$out" | grep -E  '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry|libpcsclite)' || true)
     [ -z "$required" ] && ok "Proton libraries installed"
     return 0
 }
@@ -413,8 +413,8 @@ check_proton_libs() {
         return 0
     fi
 
-    required=$(echo "$out" | grep -Ev '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry)' || true)
-    optional=$(echo "$out" | grep -E  '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry)' || true)
+    required=$(echo "$out" | grep -Ev '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry|libpcsclite)' || true)
+    optional=$(echo "$out" | grep -E  '^(libav|libsw|libopenxr|libpcap|libpiper|libxkbregistry|libpcsclite)' || true)
 
     detect_distro
 
@@ -457,7 +457,7 @@ check_proton_libs() {
         ok "Proton host libraries: nothing essential is missing"
     fi
     if [ -n "$optional" ]; then
-        info "Optional features unavailable (media decoding, VR, packet capture, TTS, Wayland driver): $(echo "$optional" | cut -d'|' -f1 | tr '\n' ' ')"
+        info "Optional features unavailable (media decoding, VR, packet capture, TTS, Wayland driver, smartcards): $(echo "$optional" | cut -d'|' -f1 | tr '\n' ' ')"
     fi
 
     # Summary for installer.sh: anything still missing after the offers.
