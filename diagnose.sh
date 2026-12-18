@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-VERSION="0.3.2"
+VERSION="0.3.3"
 PREFIX="$HOME/.fusion180"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fusion180"
 PROTON_HOME="${FUSION180_PROTON_DIR:-$(cat "$CONF_DIR/proton_dir" 2>/dev/null)}"
@@ -50,7 +50,13 @@ OUT="${1:-$HOME/fusion180-doctor-$(date +%Y%m%d-%H%M%S).txt}"
         echo "Prefix: $PREFIX (exists)"
         fusion_exe=$(find "$PREFIX/pfx" -name Fusion360.exe -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n1 | cut -d' ' -f2-)
         echo "Fusion360.exe: ${fusion_exe:-not found}"
-        echo "dxvk.conf: $([ -f "$PREFIX/dxvk.conf" ] && echo present || echo 'not present')"
+        # DXVK reads dxvk.conf next to the exe
+        if [ -n "$fusion_exe" ] && [ -f "$(dirname "$fusion_exe")/dxvk.conf" ]; then
+            echo "dxvk.conf: present next to Fusion360.exe"
+            sed 's/^/    /' "$(dirname "$fusion_exe")/dxvk.conf"
+        else
+            echo "dxvk.conf: not present next to Fusion360.exe"
+        fi
     else
         echo "Prefix: $PREFIX (not found — installer.sh has not been run, or it was removed)"
     fi
