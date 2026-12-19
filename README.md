@@ -46,7 +46,7 @@ Fusion180 addresses them directly:
 | Distro            | Arch(CachyOS, EndeavourOS), Fedora, Debian, Ubuntu |
 | Desktop           | KDE Plasma 6 |
 | Display server    | Wayland |
-| Compatibility tool | GE-Proton 11-1 ~ 11-18 |
+| Compatibility tool | GE-Proton 11-1 ~ 11-19 |
 
 ### Hardware Tested On
 
