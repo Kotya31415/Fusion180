@@ -13,6 +13,27 @@ Fusion180 is an unofficial, community-driven guide and script set for running **
 
 ![Screenshot](./Screenshot_20261212_170541.png)
 
+## Why Fusion180?
+
+Running Fusion on Linux through Wine/Proton has a few well-known pain points.
+Fusion180 addresses them directly:
+
+- **No one-frame mouse lag** — The canvas cursor lag that makes vertex
+  selection painful in other setups is fixed by the bundled
+  Fusion180RefreshForcer add-in, combined with the recommended graphics
+  settings.
+- **No grey overlay** — A small watcher detects the full-screen grey
+  dialog that can cover the Fusion window under Wine and removes it
+  automatically.
+- **No Steam required** — GE-Proton is downloaded and managed directly
+  (sha512-verified), with automatic updates that keep the newest three
+  generations and never delete a pinned one.
+- **Pre-flight checks** — The installer verifies your GPU driver and
+  Vulkan setup before installing, and `diagnose.sh` collects your
+  environment info into one report file for issue reports.
+- **Desktop integration** — Application-menu entry, `adsk://` /
+  `adskidmgr://` URI handlers for browser sign-in, and an icon, all set
+  up automatically.
 ---
 
 ## Prerequisites
