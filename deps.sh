@@ -788,6 +788,19 @@ Icon=$icon_name
 Terminal=false
 Categories=Graphics;Development;
 EOF
+    if [ -f "$src_dir/toolbox.py" ]; then
+        cat > "$appdir/fusion180-toolbox.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Fusion180 Toolbox
+Comment=Manage Fusion180 (updates, GE-Proton, diagnose, plugins)
+Exec=python3 $src_dir/toolbox.py
+Icon=$icon_name
+Terminal=false
+Categories=Graphics;Development;
+EOF
+    fi
+
     if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database "$appdir" >/dev/null 2>&1 || true
     fi

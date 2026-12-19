@@ -11,7 +11,7 @@
 
 Fusion180 is an unofficial, community-driven guide and script set for running **Autodesk Fusion** natively on Linux, using **GE-Proton** directly.
 
-![Screenshot](./Screenshot_20261212_170541.png)
+![Screenshot](assets/Screenshot_20261212_170541.png)
 
 ## Why Fusion180?
 
@@ -89,8 +89,8 @@ cd Fusion180
 **5. Set Graphics Driver**
 
 Configure the graphics driver as shown in the photo below.
-![Screenshot](./Screenshot_20261212_164311.png)
-![Sreenshot](./Screenshot_20261212_164334.png)
+![Screenshot](assets/Screenshot_20261212_164311.png)
+![Sreenshot](assets/Screenshot_20261212_164334.png)
 
 ---
 
