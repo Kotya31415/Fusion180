@@ -32,8 +32,9 @@ Fusion180 addresses them directly:
   Vulkan setup before installing, and `diagnose.sh` collects your
   environment info into one report file for issue reports.
 - **Desktop integration** — Application-menu entry, `adsk://` /
-  `adskidmgr://` URI handlers for browser sign-in, and an icon, all set
-  up automatically.
+  `adskidmgr://` URI handlers for browser sign-in, and an icon, all set up automatically.
+- **Management GUI** — Fusion180 Toolbox sits in your application menu: check for updates, run diagnostics, and install plugins without a terminal.
+
 ---
 
 ## Prerequisites
