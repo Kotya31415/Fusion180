@@ -114,7 +114,7 @@ This removes the directory at `~/.fusion180`.
 |---|----------|----------------------|
 | 1 | A login screen appears during Fusion installation. | This is expected — **do not log in here.** Continue the install normally. |
 | 2 | After signing in through the browser, Fusion shows a login error on its interface. | This is normal. Click **OK** to continue; you should be signed in correctly afterward. |
-| 3 | It may not work properly with AMD graphics cards.  | I'm currently working on a fix. Please let me know if you find a solution! |
+| 3 | Sign-in window black or frozen on newer AMD/Intel GPUs | On some newer GPUs (reported on AMD RX 9070 XT /RADV and Intel Arc) the WebView2 sign-in window renders black or freezes. The install itself is fine; use the [Manual sign-in](manual-sign-in.md) workaround to sign in. Normal launches while signed in are unaffected.
 
 **If you run into something not listed here, please open an issue with your distro, kernel version, and full console output.**
 
