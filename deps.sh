@@ -806,7 +806,7 @@ Icon=$toolbox_icon
 Terminal=false
 Categories=Graphics;Development;
 EOF
-fi
+    fi
 
     if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database "$appdir" >/dev/null 2>&1 || true
