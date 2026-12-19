@@ -94,20 +94,29 @@ Configure the graphics driver as shown in the photo below.
 
 ---
 
-## Update Fusion180
-This update applies only to the Fusion 180 programs; it does not update Fusion 360 itself. You can update Fusion 360 in the same way as you would on Windows.
+## Fusion180 Toolbox
+
+![Screenshot](assets/Screenshot_20261219_171808.png)
+
+After installation, **Fusion180 Toolbox** appears in your application menu. It is a small management window for the things you would otherwise do in a terminal:
+
+- **Updates** — check for and apply Fusion180 script updates
+- **GE-Proton** — see installed versions and pin a specific one
+- **Diagnose** — run `diagnose.sh` and open the report folder, ready to attach to an issue
+- **Tools** — terminate a frozen Fusion, install a plugin (`.exe` / `.msi`), or open winecfg
+
+You can also run it directly:
 
 ```bash
-cd Fusion180
-./update.sh
+python3 toolbox.py
 ```
+
 ---
 
 ## Uninstallation
 
-To remove the Fusion180 prefix created by the installer:
-
 ```bash
+# Fusion180 prefix created by the installer
 rm -rf ~/.fusion180
 # Launcher and Window-fix program
 rm -f ~/launch-fusion.sh ~/fusion-window-fix.py
@@ -117,7 +126,8 @@ rm -f ~/.local/share/applications/fusion180.desktop \
       ~/.local/share/applications/adsk-fusion360.desktop \
       ~/.local/share/applications/adskidmgr.desktop \
       ~/.local/share/applications/adskidmgr-handler.sh
-rm -f ~/.local/share/icons/hicolor/256x256/apps/fusion180.png
+      ~/.local/share/applications/fusion180-toolbox.desktop
+      ~/.local/share/icons/hicolor/256x256/apps/fusion180.png
 update-desktop-database ~/.local/share/applications 2>/dev/null
 
 # On KDE Plasma, if the entries still show in the application menu, rebuild the menu cache:

@@ -384,7 +384,8 @@ class App(tk.Tk):
         if repo is None:
             return
         self.update_button.configure(state="disabled")
-        self._run_streaming(["./update.sh"], cwd=str(repo))
+        env = dict(os.environ, FUSION180_ASSUME_YES="1")
+        self._run_streaming(["./update.sh"], cwd=str(repo), env=env)
 
     def _pin_proton(self, choice):
         CONF_DIR.mkdir(parents=True, exist_ok=True)
