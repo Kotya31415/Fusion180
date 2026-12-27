@@ -106,6 +106,8 @@ After installation, **Fusion180 Toolbox** appears in your application menu. It i
 - **Diagnose** — run `diagnose.sh` and open the report folder, ready to attach to an issue
 - **Tools** — terminate a frozen Fusion, install a plugin (`.exe` / `.msi`), or open winecfg
 
+> **Note:** After changing settings in winecfg, terminate Fusion once with the Toolbox's **Terminate Fusion** button, then launch fusion again. The change does not apply to a Fusion that is already running.
+
 You can also run it directly:
 
 ```bash
