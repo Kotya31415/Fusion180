@@ -18,22 +18,12 @@ Fusion180 is an unofficial, community-driven guide and script set for running **
 Running Fusion on Linux through Wine/Proton has a few well-known pain points.
 Fusion180 addresses them directly:
 
-- **No one-frame mouse lag** — The canvas cursor lag that makes vertex
-  selection painful in other setups is fixed by the bundled
-  Fusion180RefreshForcer add-in, combined with the recommended graphics
-  settings.
-- **No grey overlay** — A small watcher detects the full-screen grey
-  dialog that can cover the Fusion window under Wine and removes it
-  automatically.
-- **No Steam required** — GE-Proton is downloaded and managed directly
-  (sha512-verified), with automatic updates that keep the newest three
-  generations and never delete a pinned one.
-- **Pre-flight checks** — The installer verifies your GPU driver and
-  Vulkan setup before installing, and `diagnose.sh` collects your
-  environment info into one report file for issue reports.
-- **Desktop integration** — Application-menu entry, `adsk://` /
-  `adskidmgr://` URI handlers for browser sign-in, and an icon, all set up automatically.
-- **Management GUI** — Fusion180 Toolbox sits in your application menu: check for updates, run diagnostics, and install plugins without a terminal.
+- **No one-frame mouse lag** — RefreshForcer add-in plus recommended graphics settings.
+- **No grey overlay** — a watcher removes the full-screen grey dialog automatically.
+- **No Steam required** — GE-Proton is downloaded directly (sha512-verified), newest three generations kept.
+- **Pre-flight checks** — GPU/Vulkan verification before install, and `diagnose.sh` for issue reports.
+- **Desktop integration** — menu entry, `adsk://` / `adskidmgr://` handlers, and icon, set up automatically.
+- **Management GUI** — Fusion180 Toolbox for updates, diagnostics, and plugin installs.
 
 ---
 
@@ -46,7 +36,7 @@ Fusion180 addresses them directly:
 | Distro            | Arch(CachyOS, EndeavourOS), Fedora, Debian, Ubuntu |
 | Desktop           | KDE Plasma 6 |
 | Display server    | Wayland |
-| Compatibility tool | GE-Proton 11-1 ~ 11-19 |
+| Compatibility tool | GE-Proton 11-1 ~ 11-20 |
 
 ### Hardware Tested On
 
