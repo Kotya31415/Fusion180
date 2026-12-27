@@ -118,7 +118,7 @@ rm -f ~/launch-fusion.sh ~/fusion-window-fix.py
 rm -f ~/.local/share/applications/fusion180.desktop \
       ~/.local/share/applications/adsk-fusion360.desktop \
       ~/.local/share/applications/adskidmgr.desktop \
-      ~/.local/share/applications/adskidmgr-handler.sh \ 
+      ~/.local/share/applications/adskidmgr-handler.sh \
       ~/.local/share/applications/fusion180-toolbox.desktop \
       ~/.local/share/icons/hicolor/256x256/apps/fusion180.png \
       ~/.local/share/icons/hicolor/256x256/apps/fusion180-toolbox.png 
