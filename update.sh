@@ -67,6 +67,24 @@ main() {
         warn "adskidmgr-handler.sh is not in this version of the repository (skipped)"
     fi
 
+    cat > "$APPDIR/adskidmgr.desktop" <<EOF
+[Desktop Entry]
+Name=Autodesk Identity Manager
+Exec=$APPDIR/adskidmgr-handler.sh %u
+Type=Application
+MimeType=x-scheme-handler/adskidmgr;
+NoDisplay=true
+EOF
+
+    cat > "$APPDIR/adsk-fusion360.desktop" <<EOF
+[Desktop Entry]
+Name=Fusion 360 URI Handler
+Exec=$HOME/launch-fusion.sh %u
+Type=Application
+MimeType=x-scheme-handler/adsk;
+NoDisplay=true
+EOF
+
     PREFIX="$HOME/.fusion180"
     ADDIN_DST="$PREFIX/pfx/drive_c/users/steamuser/AppData/Roaming/Autodesk/Autodesk Fusion 360/API/AddIns/Fusion180RefreshForcer"
     if [ -d "$SCRIPT_DIR/Fusion180RefreshForcer" ] && [ -d "$PREFIX/pfx/drive_c" ]; then

@@ -259,7 +259,7 @@ chmod +x "$APPDIR/adskidmgr-handler.sh"
 cat > "$APPDIR/adskidmgr.desktop" <<EOF
 [Desktop Entry]
 Name=Autodesk Identity Manager
-Exec=/bin/bash -c "$APPDIR/adskidmgr-handler.sh %u"
+Exec=$APPDIR/adskidmgr-handler.sh %u
 Type=Application
 MimeType=x-scheme-handler/adskidmgr;
 NoDisplay=true
@@ -269,7 +269,7 @@ EOF
 cat > "$APPDIR/adsk-fusion360.desktop" <<EOF
 [Desktop Entry]
 Name=Fusion 360 URI Handler
-Exec=/bin/bash -c "$HOME/launch-fusion.sh %u"
+Exec=$HOME/launch-fusion.sh %u
 Type=Application
 MimeType=x-scheme-handler/adsk;
 NoDisplay=true

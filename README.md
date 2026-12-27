@@ -130,6 +130,7 @@ rm -f ~/.local/share/applications/fusion180.desktop \
       ~/.local/share/applications/fusion180-toolbox.desktop \
       ~/.local/share/icons/hicolor/256x256/apps/fusion180.png \
       ~/.local/share/icons/hicolor/256x256/apps/fusion180-toolbox.png 
+      
 update-desktop-database ~/.local/share/applications 2>/dev/null
 
 # On KDE Plasma, if the entries still show in the application menu, rebuild the menu cache:
