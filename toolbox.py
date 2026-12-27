@@ -14,6 +14,7 @@ and reads the same config files the launcher reads:
 import configparser
 import os
 import queue
+import re
 import subprocess
 import threading
 import tkinter as tk
@@ -193,6 +194,8 @@ class App(tk.Tk):
                         foreground=c["window_fg"])
         style.configure("TLabelframe.Label", background=c["window_bg"],
                         foreground=c["window_fg"], font=(family, size, "bold"))
+        style.configure("Heading.TLabel", background=c["window_bg"],
+                        foreground=c["window_fg"], font=(family, size, "bold"))
         style.configure("TLabel", background=c["window_bg"],
                         foreground=c["window_fg"])
         style.configure("Gray.TLabel", foreground=disabled)
@@ -220,8 +223,10 @@ class App(tk.Tk):
     # --- layout -----------------------------------------------------------
 
     def _frame(self, title):
-        frame = ttk.Labelframe(self, text=title)
-        frame.pack(fill="x", padx=CARD_PADX, pady=CARD_PADY)
+        ttk.Label(self, text=title, style="Heading.TLabel").pack(
+            fill="x", padx=CARD_PADX, pady=(14, 2))
+        frame = ttk.Frame(self)
+        frame.pack(fill="x", padx=CARD_PADX)
         frame.grid_columnconfigure(0, weight=1)
         return frame
 
@@ -289,7 +294,7 @@ class App(tk.Tk):
         frame.grid_columnconfigure(0, weight=1)
         frame.grid_rowconfigure(0, weight=1)
         bg, fg = getattr(self, "_log_colors", ("white", "black"))
-        self.log_box = tk.Text(frame, height=LOG_HEIGHT, wrap="none",
+        self.log_box = tk.Text(frame, height=LOG_HEIGHT, wrap="word",
                                font=("monospace", 10),
                                background=bg, foreground=fg,
                                relief="flat", borderwidth=1)
@@ -312,7 +317,7 @@ class App(tk.Tk):
     def _drain_log(self):
         try:
             while True:
-                text = self.log_queue.get_nowait()
+                text = re.sub(r"\x1b\[[0-9;]*m", "", self.log_queue.get_nowait())
                 self.log_box.configure(state="normal")
                 self.log_box.insert("end", text)
                 self.log_box.see("end")
@@ -441,7 +446,6 @@ class App(tk.Tk):
             self.log(f"wineserver -k: exit {result.returncode}\n")
         else:
             self.log("wineserver not found; falling back to pkill\n")
-        # Sweep anything the prefix kill missed.
         for pattern in ("Fusion360.exe", "AcCoreConsole.exe", "msedgewebview2.exe",
                         "fusion-window-fix.py"):
             subprocess.run(["pkill", "-f", pattern], capture_output=True)
